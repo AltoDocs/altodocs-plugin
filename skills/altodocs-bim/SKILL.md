@@ -1,6 +1,6 @@
 ---
 name: altodocs-bim
-description: Build and change BIM models (BIMCraft .bimc files) in an AltoDocs project — levels, grids, steel columns and beams by catalogue profile, concrete slabs and footings, rule-based rebar, sections, sheets — start one from a Revit (.rvt) or IFC file the user has, read their quantities and schedules, find where two models clash, and save their drawings as PDF or the model as IFC4. Use when the user asks for a 3D building or structural model, gives a Revit or IFC file to build on, wants models combined or checked against each other, or asks for sections or IFC; not for 2D CAD drawings or structural analysis.
+description: Build and change BIM models (BIMCraft .bimc files) in an AltoDocs project — levels, grids, steel columns and beams by catalogue profile, concrete slabs and footings, rule-based rebar with EN 1992-1-1 detailing notes, steel lists, concrete quantities, cut plans and reinforcement detail drawings, sections, sheets — start one from a Revit (.rvt) or IFC file the user has, read their quantities and schedules, find where two models clash, and save their drawings as PDF or the model as IFC4. Use when the user asks for a 3D building or structural model, gives a Revit or IFC file to build on, wants models combined or checked against each other, or asks for sections or IFC; not for 2D CAD drawings or structural analysis.
 ---
 
 # BIM models
@@ -47,7 +47,8 @@ make, and to make right the first time:
    Place members on the grid by arithmetic from the numbers above, so a
    changed spacing moves everything with it.
 3. **Check it** before reporting: a picture (`view_bim_model`), the counts and
-   quantities (`read_bim_model`, a `schedule` per category), and
+   quantities (`read_bim_model`, a `schedule` per category; for concrete
+   `what: "quantities"` and `what: "steel_list"`), and
    `find_bim_clashes` against the models it stands in. Read what the save
    itself found: `sheets` (a view past its sheet's frame, or two views over
    each other), `exports` (the PDFs printed again, or why one was not),
@@ -293,6 +294,51 @@ project. That PDF follows the model: every later save prints it again in its
 place, so a report that has it as an annex shows the model as it is. To print
 a PDF exported before again, export with its `fileId`.
 
+### Reinforced concrete: bars, lists and detail drawings
+
+- `reinforce {host | hosts, cover, grade, grade_stirrup, …}` lays the bars the
+  engineer gives (count, diameter, spacing: from the design, a calculation
+  or the user; the engine sets none) inside the cover, checks that they fit
+  and says what to change. Always give `grade` as the project names it
+  (e.g. `"B500B"`); left out, it is CA-50, a Brazilian grade. Reinforcing a
+  member again replaces the bars it laid. Members alike share a
+  `reinforcement_preset {name, kind, params}`, used as `reinforce {preset}`.
+- `check: "EN 1992-1-1"` with `exposure` (X0, XC1 … XS3), `fck` and `fyk`
+  adds `notes` to the line's answer, each naming a clause where the bars fall
+  short of the usual detailing limits: cover, bar sizes and spacings,
+  stirrups, least and most steel. They are notes on detailing, not a design:
+  no resistance is checked. They use the standard's recommended values
+  (structural class S4). In Denmark the cover is the Danish annex's
+  (DS/EN 1992-1-1 DK NA, minimum cover by exposure class without structural
+  classes; the values the app works with are at
+  altodocs.io/eurocodes/en-1992-1-1/): take `cover` from the project's basis
+  (A1) or the user, and read a cover note against the Danish annex instead of
+  passing it on as a finding. Tell the user the other notes.
+- Lists, read with `read_bim_model` (nothing changes):
+  - `what: "steel_list"`: every bar by member and mark (N1, N2 …) with its
+    shape, count, cut length and weight, and a summary by grade and diameter.
+  - `what: "quantities"`: concrete m³, formwork m² and rebar kg (and kg/m³)
+    by level and category (`list.by` splits by a parameter's values,
+    `list.categories` keeps some).
+  - `what: "cut_plan"`: the stock bars to buy and what is cut from each. It
+    needs `list.stock_length` (mm): a purchase, so from the user or a
+    document; `list.kerf`, `list.min_offcut` and `list.coil_to` refine it.
+  `level` and `list.ids` (members or bars) narrow each. For the bending
+  shop, `export_bim_model` writes the same as a download:
+  `{format: "xlsx", table: {kind: "steel_list", level?, ids?, stock_length?}}`.
+- `rebar_detail {hosts, sheet?, scale?, stations?, list?}` draws each
+  reinforced member in detail: a beam's elevation with a section at each
+  zone of stirrups, a column standing up, a footing or a floor in plan,
+  every set of bars tagged `N1 3 ø20 C=5940` (mark, count, diameter, cut
+  length) and its steel list under it. A member without bars is refused:
+  reinforce it first. Its view is named after the member ("Beam 100006
+  Detail"; `rename` gives it another name) and is looked at by that name with
+  `view_bim_model`. With `sheet` the details are placed on it, loosely: read
+  `sheets` in the answer, move each viewport with `modify {id, at}` (the
+  viewport ids are in the answer), then look at the sheet before exporting
+  it. After the bars change, `rebar_detail {hosts}` on the same member draws it
+  again in its place.
+
 ## A model that will be analysed (FEM)
 
 A FEM model can be made from a BIM model where the FEM tools are listed
@@ -416,8 +462,8 @@ y north, z up.
   (`openings`: the holes in it, each a loop of corners), `footing {at, type, level}` under a column,
   `strip_footing {points, type, level}` under a wall.
 - Levels: `level {elevation, name}`; an existing one is moved with `modify {id, elevation}`.
-- Rebar by rule: `reinforce {host | hosts, cover, bottom, top, stirrup…}`; it
-  checks that the bars fit and says what to change.
+- Rebar by rule: `reinforce {host | hosts, cover, grade, bottom, top, stirrup…}`; it
+  checks that the bars fit and says what to change ("Reinforced concrete" above).
 - Views: `section {start, end, name}`; sheets: `sheet {number, name}` then `place {sheet, view}`.
 
 Name a line's result with `as` and refer to it later as `"@name.id"` (or
@@ -431,12 +477,14 @@ of the project by `file`, never by a path.
 Check the work before reporting it: `view_bim_model` shows the 3D view, a
 plan, a section or a sheet (`hide` leaves categories out of the picture and
 `region` shows a part; neither changes the model); `read_bim_model` gives a
-summary, extents, elements, or a schedule (grouped rebar is a bar schedule).
+summary, extents, elements, a schedule (grouped rebar is a bar schedule), or
+the steel list, quantities and cut plan.
 `export_bim_model` saves sheets or views as a PDF, or the model as IFC4, as a
 file of the project; give the link from the answer. It also makes a download
 for the user: one view as `png`, `svg` or `dxf` (name it in `views`), the 3D
-model as `glb`, `obj` or `stl`, or a schedule of a category as `csv` or
-`xlsx` (`schedule: {category}`). That answer holds `download.url`, valid for
+model as `glb`, `obj` or `stl`, or a table as `csv` or `xlsx`: a schedule
+of a category (`schedule: {category}`) or a list (`table: {kind}`). That answer holds `download.url`, valid for
 30 minutes: give the user that link, and say it is not a file of the project. The model is geometry,
-quantities and drawings: no structural analysis or code check is done, and
-none may be claimed.
+quantities and drawings: no structural analysis is done and no member's
+resistance is checked, and none may be claimed. The EN 1992-1-1 notes are
+detailing notes only.
