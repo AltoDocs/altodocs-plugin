@@ -256,24 +256,25 @@ scheduled among the structural columns.
 
 ### Stairs, railings and repeated members
 
-- `stair` builds a solid stair with closed sides, as a concrete stair is.
-  There is no open steel stair: build one from beams, two stringers
-  (a flat bar is a beam type of its `width` by `depth` and `material:
-  "Metal"`, e.g. 12 by 200)
-  from landing to landing (`beam {points, type, level, offset, end_offset}`,
-  the two heights over the level), and a beam for each tread at its own
-  height. Say in your report that the stair is drawn
-  from beams.
+- `stair {start, end, top_level, width, type}` builds a stair to the next
+  level; its stair type says what it is made of. Concrete: `type {category:
+  "stair", name, waist: 150}`, a slab under its steps. An open steel stair:
+  `type {category: "stair", name, construction: "stringers", tread_thickness,
+  riser_thickness: 0, stringer_width, stringer_depth, material: "Metal"}`,
+  e.g. 12 by 250 flat-bar stringers down its sides. `landings`, `spiral`,
+  `path`, `sketch` and `multistorey` give turned, curved and many-storey
+  stairs (`list_bim_commands` gives each).
 - A guardrail on a landing is `railing {path: [[x, y], …], level,
   base_offset}`: it runs along the points, at that height in mm over the
   level.
   A railing on a stair or a ramp made by `stair` or `ramp` is
   `railing {host}`. Its type sets the rail's height and the balusters'
   spacing (`type {category: "railing", name, height, spacing}`).
-- `copy {ids, by: [dx, dy]}` moves the copies in plan only, and there is no
-  array: members that repeat up a building are a line each, with their own
-  `level` and `offset`. Storeys that are alike: write one storey's lines once
-  and repeat them per level in the script you send.
+- `copy {ids, by: [dx, dy, dz]}` copies elements, `dz` mm higher; a script
+  line's reply names the new ids (`@b = beam {…}` then `"ids": ["@b.ids.0"]`).
+  There is no array: members that repeat along or up a building are a copy
+  each, or a line each with their own `level` and `offset`. `modify` takes a
+  level by its name (`level: "Level 3"`).
 
 ### Drawings on sheets
 
