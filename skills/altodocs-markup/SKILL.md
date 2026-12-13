@@ -8,7 +8,7 @@ description: Create or revise editable AltoDocs markup sketches with lines, arro
 Save native editable markup, then return its real section link and saved preview.
 There are two surfaces, both inside an AltoDocs report: a drawing block (a sketch
 on blank paper) and a picture block (a photo, screenshot or scanned plan) that
-marks are drawn on. Neither is a standalone CAD file. Follow the requested
+marks are drawn on. Neither is a standalone drawing file. Follow the requested
 deliverable: when the user means their picture, mark up the picture; never offer
 a blank-background sketch in its place without saying so.
 
@@ -98,7 +98,8 @@ To mark a picture up:
    at its top-left: line (optional arrow), rectangle, circle, dimension and
    single-line text. Leave line weight and text height out and they are chosen
    to suit the picture's size. Put a label on a quiet part of the picture and
-   point at the feature with an arrow.
+   point at the feature with an arrow. On a photo or a busy plan, give each
+   label `background: "white"`: it sits on a white box and stays legible.
 4. `preview_block` again and check that every mark sits on what it names. Move
    what does not; do not report a position you did not check.
 
@@ -117,5 +118,6 @@ edited there, by the user or by Konrad beside the open report. Pictures larger
 than 9 megapixels are not drawn on here either. Report either limit as it is.
 
 No PDF annotation/export, image-based
-dimensional inference or design certification is provided by this tool surface. Route precision native 2D drawings to the CAD workflow when that
-is the user's requested deliverable.
+dimensional inference or design certification is provided by this tool surface. A sketch here is also the answer to a
+request for a new explanatory drawing: new 2D drawings are no longer made, and a precise DWG/DXF drawing the user makes in
+CAD in AltoDocs themselves (no tool reaches it). Say so when that is the requested deliverable.

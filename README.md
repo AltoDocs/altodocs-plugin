@@ -27,7 +27,8 @@ returned native link to inspect and edit the saved sheet in AltoDocs.
 - Engineering reports: text, tables, embedded calculations, supported beam
   analysis, targeted edits and native section links.
 - Markup: editable blank-background sketch blocks and saved PNG previews.
-- Native 2D CAD: geometry, layers, blocks, annotations, layouts and viewports.
+- 2D drawings: changes to existing drawings (geometry, layers, blocks,
+  annotations, layouts and viewports); new ones are no longer made.
 - Spreadsheets: saved cell values, formula source, styles and tabs.
 - Workspace: projects, folders, file copy/move/rename, recoverable Trash/restore.
 - Calculations: ordered unit-aware evaluation without implying a saved file.

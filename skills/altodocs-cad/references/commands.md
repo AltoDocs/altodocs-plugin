@@ -2,8 +2,8 @@
 
 Generated from the native catalog and checked by `catalog-workspace-tools.mjs`.
 These are tool names, not substitute schemas. Use the live schema for arguments,
-units, bounds and returned IDs. All mutate a saved native file except the read
-and audit commands marked read-only by the host.
+units, bounds and returned IDs. All change an existing 2D drawing except the
+read and audit commands marked read-only by the host. No tool makes a new one.
 
 ## Read and audit
 

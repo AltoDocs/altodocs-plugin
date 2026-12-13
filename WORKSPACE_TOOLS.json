@@ -1,6 +1,6 @@
 {
   "endpoint": "https://app.altodocs.io/mcp",
-  "toolCount": 191,
+  "toolCount": 242,
   "scopes": [
     "documents:read",
     "documents:write",
@@ -10,6 +10,14 @@
   "availability": "Server inventory; directory-host availability and granted scopes are separate. Skills cannot unlock unpublished tools.",
   "workflows": {
     "altodocs-mathcanvas": [
+      "set_combo_box",
+      "set_program",
+      "set_solve",
+      "insert_technical_drawing",
+      "annotate_worksheet_drawing",
+      "move_technical_drawing",
+      "remove_technical_drawing",
+      "search_library",
       "create_mathcanvas",
       "read_worksheet",
       "evaluate_worksheet",
@@ -32,25 +40,51 @@
       "add_worksheet_picture"
     ],
     "altodocs-engineering-report": [
+      "search_best_practice_blocks",
+      "save_best_practice_block",
+      "update_best_practice_block",
       "create_document",
       "read_document",
       "edit_document",
       "list_reference_targets",
       "read_document_schedule",
+      "read_document_design_app",
+      "read_document_frame",
+      "read_document_strut_tie",
+      "read_verification_summary",
+      "read_document_template",
+      "read_document_defaults",
+      "update_document_defaults",
+      "export_document_pdf",
+      "insert_best_practice_block",
       "append_document_blocks",
       "insert_document_block",
       "update_document_text",
       "delete_document_block",
       "move_document_block",
       "update_document_list",
+      "update_load_view",
       "insert_load_view",
       "update_document_table_cell",
+      "insert_document_code_or_divider",
+      "style_document_blocks",
+      "update_document_title_block",
+      "update_document_table",
       "update_document_drawing",
       "annotate_document_picture",
+      "update_document_picture",
       "fill_document_figure",
       "replace_document_section",
+      "update_document_template",
+      "update_document_attachments",
       "update_document_schedule",
+      "update_document_design_app",
+      "update_document_frame",
+      "update_document_strut_tie",
+      "apply_loads_to_frame",
+      "apply_loads_to_beam",
       "update_document_beam",
+      "update_document_map",
       "update_document_worksheet_expression"
     ],
     "altodocs-structural-documentation": [
@@ -58,6 +92,7 @@
       "update_project_facts",
       "list_sbi_documents",
       "create_sbi_document",
+      "attach_sbi_document",
       "list_load_files",
       "create_load_file",
       "set_action_type",
@@ -91,6 +126,7 @@
       "edit_document",
       "preview_block",
       "annotate_document_picture",
+      "update_document_picture",
       "insert_document_picture",
       "request_picture_upload",
       "fill_document_figure"
@@ -106,6 +142,7 @@
       "rename_spreadsheet_sheet",
       "duplicate_spreadsheet_sheet",
       "delete_spreadsheet_sheet",
+      "move_spreadsheet_sheet",
       "write_spreadsheet_table",
       "format_spreadsheet_range",
       "set_spreadsheet_layout",
@@ -114,7 +151,6 @@
       "remove_spreadsheet_rules"
     ],
     "altodocs-cad": [
-      "create_cad",
       "cad_read_drawing",
       "cad_add_line",
       "cad_add_circle",
@@ -193,6 +229,12 @@
       "cad_read_entities"
     ],
     "altodocs-workspace": [
+      "read_project_decisions",
+      "record_project_decision",
+      "link_documents",
+      "unlink_documents",
+      "list_source_documents",
+      "read_source_document",
       "list_workspaces",
       "create_project",
       "get_project",
@@ -216,13 +258,29 @@
       "get_file_links",
       "find_link_path",
       "search_project",
-      "read_file_text"
+      "read_file_text",
+      "view_file_page"
     ],
     "altodocs-calculations": [
       "evaluate_calculation"
+    ],
+    "altodocs-bim": [
+      "list_bim_commands",
+      "request_model_upload",
+      "create_bim_model",
+      "edit_bim_model",
+      "read_bim_model",
+      "find_bim_clashes",
+      "accept_bim_clashes",
+      "view_bim_model",
+      "export_bim_model"
     ]
   },
   "tools": {
+    "accept_bim_clashes": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "add_calculation": {
       "scope": "documents:write",
       "requires": []
@@ -279,11 +337,27 @@
       "scope": "documents:write",
       "requires": []
     },
+    "annotate_worksheet_drawing": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "append_document_blocks": {
       "scope": "documents:write",
       "requires": []
     },
     "apply_load_preset": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "apply_loads_to_beam": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "apply_loads_to_frame": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "attach_sbi_document": {
       "scope": "documents:write",
       "requires": []
     },
@@ -595,7 +669,7 @@
       "scope": "documents:write",
       "requires": []
     },
-    "create_cad": {
+    "create_bim_model": {
       "scope": "documents:write",
       "requires": []
     },
@@ -694,6 +768,10 @@
       "scope": "documents:write",
       "requires": []
     },
+    "edit_bim_model": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "edit_document": {
       "scope": "documents:write",
       "requires": []
@@ -716,8 +794,20 @@
         "documents:read"
       ]
     },
+    "export_bim_model": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "export_document_pdf": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "fill_document_figure": {
       "scope": "documents:write",
+      "requires": []
+    },
+    "find_bim_clashes": {
+      "scope": "documents:read",
       "requires": []
     },
     "find_link_path": {
@@ -744,7 +834,15 @@
       "scope": "documents:read",
       "requires": []
     },
+    "insert_best_practice_block": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "insert_document_block": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "insert_document_code_or_divider": {
       "scope": "documents:write",
       "requires": []
     },
@@ -754,6 +852,18 @@
     },
     "insert_load_view": {
       "scope": "documents:write",
+      "requires": []
+    },
+    "insert_technical_drawing": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "link_documents": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "list_bim_commands": {
+      "scope": "documents:read",
       "requires": []
     },
     "list_documents": {
@@ -773,6 +883,10 @@
       "requires": []
     },
     "list_sbi_documents": {
+      "scope": "documents:read",
+      "requires": []
+    },
+    "list_source_documents": {
       "scope": "documents:read",
       "requires": []
     },
@@ -796,7 +910,19 @@
       "scope": "documents:write",
       "requires": []
     },
+    "move_spreadsheet_sheet": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "move_technical_drawing": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "preview_block": {
+      "scope": "documents:read",
+      "requires": []
+    },
+    "read_bim_model": {
       "scope": "documents:read",
       "requires": []
     },
@@ -804,7 +930,27 @@
       "scope": "documents:read",
       "requires": []
     },
+    "read_document_defaults": {
+      "scope": "documents:read",
+      "requires": []
+    },
+    "read_document_design_app": {
+      "scope": "documents:read",
+      "requires": []
+    },
+    "read_document_frame": {
+      "scope": "documents:read",
+      "requires": []
+    },
     "read_document_schedule": {
+      "scope": "documents:read",
+      "requires": []
+    },
+    "read_document_strut_tie": {
+      "scope": "documents:read",
+      "requires": []
+    },
+    "read_document_template": {
       "scope": "documents:read",
       "requires": []
     },
@@ -820,7 +966,15 @@
       "scope": "documents:read",
       "requires": []
     },
+    "read_project_decisions": {
+      "scope": "documents:read",
+      "requires": []
+    },
     "read_project_facts": {
+      "scope": "documents:read",
+      "requires": []
+    },
+    "read_source_document": {
       "scope": "documents:read",
       "requires": []
     },
@@ -828,8 +982,16 @@
       "scope": "documents:read",
       "requires": []
     },
+    "read_verification_summary": {
+      "scope": "documents:read",
+      "requires": []
+    },
     "read_worksheet": {
       "scope": "documents:read",
+      "requires": []
+    },
+    "record_project_decision": {
+      "scope": "documents:write",
       "requires": []
     },
     "remove_empty_folder": {
@@ -837,6 +999,10 @@
       "requires": []
     },
     "remove_spreadsheet_rules": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "remove_technical_drawing": {
       "scope": "documents:write",
       "requires": []
     },
@@ -868,12 +1034,28 @@
       "scope": "documents:write",
       "requires": []
     },
+    "request_model_upload": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "request_picture_upload": {
       "scope": "documents:write",
       "requires": []
     },
     "restore_document": {
       "scope": "documents:write",
+      "requires": []
+    },
+    "save_best_practice_block": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "search_best_practice_blocks": {
+      "scope": "documents:read",
+      "requires": []
+    },
+    "search_library": {
+      "scope": "documents:read",
       "requires": []
     },
     "search_project": {
@@ -885,6 +1067,10 @@
       "requires": []
     },
     "set_action_type": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "set_combo_box": {
       "scope": "documents:write",
       "requires": []
     },
@@ -908,7 +1094,15 @@
       "scope": "documents:write",
       "requires": []
     },
+    "set_program": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "set_reaction_table": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "set_solve": {
       "scope": "documents:write",
       "requires": []
     },
@@ -928,6 +1122,10 @@
       "scope": "documents:write",
       "requires": []
     },
+    "style_document_blocks": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "tidy_layout": {
       "scope": "documents:write",
       "requires": []
@@ -936,7 +1134,27 @@
       "scope": "documents:write",
       "requires": []
     },
+    "unlink_documents": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "update_best_practice_block": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "update_document_attachments": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "update_document_beam": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "update_document_defaults": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "update_document_design_app": {
       "scope": "documents:write",
       "requires": []
     },
@@ -944,7 +1162,19 @@
       "scope": "documents:write",
       "requires": []
     },
+    "update_document_frame": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "update_document_list": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "update_document_map": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "update_document_picture": {
       "scope": "documents:write",
       "requires": []
     },
@@ -952,11 +1182,27 @@
       "scope": "documents:write",
       "requires": []
     },
+    "update_document_strut_tie": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "update_document_table": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "update_document_table_cell": {
       "scope": "documents:write",
       "requires": []
     },
+    "update_document_template": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "update_document_text": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "update_document_title_block": {
       "scope": "documents:write",
       "requires": []
     },
@@ -976,6 +1222,10 @@
       "scope": "documents:write",
       "requires": []
     },
+    "update_load_view": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "update_project_facts": {
       "scope": "documents:write",
       "requires": []
@@ -986,6 +1236,14 @@
     },
     "update_region": {
       "scope": "documents:write",
+      "requires": []
+    },
+    "view_bim_model": {
+      "scope": "documents:read",
+      "requires": []
+    },
+    "view_file_page": {
+      "scope": "documents:read",
       "requires": []
     },
     "write_spreadsheet_table": {
