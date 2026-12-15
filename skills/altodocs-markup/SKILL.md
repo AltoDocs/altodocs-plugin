@@ -59,9 +59,11 @@ on it, and how many of those were made in AltoDocs.
 A picture reaches a report in one of five ways. Use the first that applies:
 
 - A picture file you hold in your own workspace (a figure you generated, a
-  file the user gave you): call `request_picture_upload`, run the upload
-  command it returns from your workspace (one HTTP PUT of the file to the
-  `uploadUrl`), then use the `uploadId` as the `source` of a `picture` block.
+  file the user gave you): call `request_picture_upload`, send the file to
+  the `uploadUrl` it returns with one HTTP PUT from your workspace
+  (`curl -sS -X PUT --data-binary @'<the picture file>' '<uploadUrl>'`, the
+  file and the address each in single quotes; take only the address from the
+  answer), then use the `uploadId` as the `source` of a `picture` block.
   If the upload is refused or cannot connect, your workspace's network does
   not allow the address, and there is no other way to send the file. Put a
   `figure` block (its caption and the file's name) where each picture belongs,
