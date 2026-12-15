@@ -52,7 +52,7 @@ skill's subject.
 ## Empty figures
 
 ```json
-{"kind": "figure", "caption": "Connection detail at the column head", "fileName": "column_head.png"}
+{"kind": "figure", "caption": "Connection detail at the column head", "fileName": "<the picture's file name>"}
 ```
 
 Use one for every picture that is not in the report yet, never a sentence

@@ -104,7 +104,7 @@ repeat the shapes that stay. The method is in `altodocs-markup`.
 
 ```json
 {"kind": "picture", "source": {"uploadId": "<from request_picture_upload>"}, "caption": "North facade, existing lintel"}
-{"kind": "figure", "caption": "Bearing detail at gridline 3", "fileName": "bearing_detail.png"}
+{"kind": "figure", "caption": "Bearing detail at gridline 3", "fileName": "<the picture's file name>"}
 ```
 
 Sources, marks and the empty-figure workflow: see `report-pictures`.
