@@ -227,6 +227,3 @@ project, recover a trashed file: [recipes](references/recipes.md).
 
 If your tool list has `open_toolbox`, the upload and page tools sit in the
 `project-files` toolbox.
-
-Without a skill mechanism, read a reference with `read_skill` and its
-`reference` (`file-types`, `uploads`, `recipes`).

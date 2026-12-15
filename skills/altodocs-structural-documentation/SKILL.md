@@ -191,7 +191,3 @@ note** (*statisk notat*), a supplement to the existing calculations
   heading, and what the structural class changes in the control.
 - [references/note.md](references/note.md): the note for a small change to a
   documented structure.
-
-Without a skill mechanism, read a reference with `read_skill` and its
-`reference` (`project-271`, `loads`, `documents`, `a1-basis`, `analysis`,
-`b-control`, `note`).

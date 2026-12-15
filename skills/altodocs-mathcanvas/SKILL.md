@@ -184,6 +184,3 @@ pictures or Python cells into exactly this. Details: [layout](references/layout.
 - It does not redraw marks a person drew on a technical drawing in the app.
 - It does not certify a design. A check that reads OK is the formula's result
   for the inputs given.
-
-Without a skill mechanism, read a reference with `read_skill` and its
-`reference` (`grammar`, `tools`, `layout`, `structures`, `example`).

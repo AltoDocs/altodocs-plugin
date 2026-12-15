@@ -57,8 +57,7 @@ plain words to users who do not know it.
 
 ## Which skill for which job
 
-Each method is a skill. With the AltoDocs plugin installed, the skill loads by
-its name. Without it, read it with `read_skill` and the skill's `name`.
+Each method is a skill. It loads by its name.
 
 | The job | Skill |
 | --- | --- |
@@ -71,9 +70,6 @@ its name. Without it, read it with `read_skill` and the skill's `name`.
 | A sketch in a report, or marks and dimensions on a photo, screenshot or plan already in a report | `altodocs-markup` |
 | A change to an existing 2D drawing: geometry, layers, blocks, paper layouts (no new ones are made) | `altodocs-cad` |
 | A 3D BIM model, also from a Revit or IFC file; clashes; sheets as PDF; IFC export | `altodocs-bim` |
-
-Some accounts also have FEM models; their method is listed in `read_skill`
-only for those accounts.
 
 When a job spans skills, read each one as you reach its part: a new job
 usually starts in `altodocs-workspace`, then the file's own skill.

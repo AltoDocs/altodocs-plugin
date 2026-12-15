@@ -280,7 +280,3 @@ as a favourite. Only on the user's word.
   defaults, annexes, PDF export.
 - [report-recipes](references/report-recipes.md): common jobs as tool
   sequences.
-
-Without a skill mechanism, read a reference with `read_skill` and its
-`reference` (`report-blocks`, `member-checks`, `report-pictures`,
-`report-print`, `report-recipes`).

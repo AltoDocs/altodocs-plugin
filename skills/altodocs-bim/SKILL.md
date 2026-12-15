@@ -361,8 +361,7 @@ a PDF exported before again, export with its `fileId`.
 ## A model that will be analysed (FEM)
 
 A FEM model can be made from a BIM model where the FEM tools are listed
-(they are not listed to every account; the skill altodocs-fem, read with
-`read_skill`, holds that method). It reads the structure as it is modelled: walls and
+(they are not listed to every account). It reads the structure as it is modelled: walls and
 floors by their centre lines and planes, columns and beams by their axes.
 What does not meet in the BIM model does not carry in the analysis. So:
 
