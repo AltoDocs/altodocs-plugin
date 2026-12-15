@@ -8,17 +8,23 @@ description: Build and change BIM models (BIMCraft .bimc files) in an AltoDocs p
 A BIM model is a `.bimc` file of a project, run by the BIMCraft engine on the
 server. `create_bim_model` makes one (empty with Level 1 at 0 and Level 2 at
 3000 mm, or read from an IFC model of the project with `fromIfcFileId`);
-`edit_bim_model` changes one against the version you read. Both run a
-**script**: the engine's own commands, one per line, as
-`{command, params, as}`.
+every change is a BIM tool of its own, run against the version you read:
+`add_bim_levels`, `add_bim_grids`, `add_bim_walls`, `add_bim_columns`,
+`add_bim_beams`, `add_bim_floors`, `add_bim_footings`, `set_bim_types`,
+`reinforce_bim_members`, `add_bim_sheets`, `place_bim_views` and the others
+named below. Each takes `items`, done in order as one change (a new version).
+`edit_bim_model` does several of them as one change, as `operations`:
+`[{tool: "add_bim_levels", items: [...]}, {tool: "add_bim_columns", items: [...]}]`,
+each operation exactly what that tool takes as `items`. Build a model with one
+`edit_bim_model`, so it is one save.
 
 The two starting levels are moved or renamed, never made again: in a new
 model Level 1 has id 100000 and Level 2 id 100001 (in any other model,
 `read_bim_model` `summary` gives each level's `id`), and
-`modify {id: 100001, elevation: 3500}` puts Level 2 at 3500 mm
-(`name` renames it). A `level` with a name the model has is refused; the
-number in that refusal is the new level's, not the one to move. Further
-levels are `level {elevation, name}`.
+`modify_bim_elements {id: 100001, fields: {elevation: 3500}}` puts Level 2 at
+3500 mm (`fields.name` renames it). A level added with a name the model has is
+refused; the number in that refusal is the new level's, not the one to move.
+Further levels are `add_bim_levels {elevation, name}`.
 
 ## How the work goes
 
@@ -33,17 +39,18 @@ make, and to make right the first time:
    each kind of member with its type and how many, where it starts and ends.
    Take every number from the project's documents, the architect's model or
    the user. A number none of them gives is an assumption: say it, and send
-   it in `assumptions` with the script (a line each, the number and what it
+   it in `assumptions` with the change (a line each, the number and what it
    stands for: "Pile spacing along the hall 3.0 m: no document gives it").
    The list is kept with the model and shown to the user beside it; send it
    again without a line once the user or a document settles it. A structure
    is regular: write it as spacings and counts, not as a list of coordinates.
-2. **Build it in one script**, and run it: a script is one change, so a
-   refused line saves nothing and the answer names the line. A `dryRun`
-   first means sending the whole script twice, and tells no more than that.
-   It is worth it only when a save sets other things going (a model whose
-   sheets' PDF is printed again and whose views stand in reports), or to
-   read a script's warnings before a version is made.
+2. **Build it in one change** (`edit_bim_model` with its operations), and
+   send it: a change is all or nothing, so a refused item saves nothing and
+   the answer names it. A `dryRun` first means sending the whole change
+   twice, and tells no more than that. It is worth it only when a save sets
+   other things going (a model whose sheets' PDF is printed again and whose
+   views stand in reports), or to read a change's warnings before a version
+   is made.
    Place members on the grid by arithmetic from the numbers above, so a
    changed spacing moves everything with it.
 3. **Check it** before reporting: a picture (`view_bim_model`), the counts and
@@ -69,7 +76,7 @@ When the user gives photos, a sketch or a description and says to estimate:
    read from: "Storey height 3.5 m: estimated from the photo, a door is
    about 2.1 m". A size counted from the pictures is said as counted.
 4. Build the regular structure by arithmetic from those numbers, in one
-   script. Do not stop to ask for a size the user told you to estimate: build
+   change. Do not stop to ask for a size the user told you to estimate: build
    it, show it (`view_bim_model`), and list what was assumed, so the user
    corrects numbers instead of answering questions.
 5. A model that will be analysed is built by the section "A model that will
@@ -111,7 +118,8 @@ Then tidy before building, in this order:
    terrain, or the air of a room modelled as one block, and they hide the
    building in every view.
 2. Tell the user what you found, by what it is and how large, and ask before
-   deleting anything that might be part of the building. Then `delete` them.
+   deleting anything that might be part of the building. Then
+   `delete_bim_elements` them.
 3. `view_bim_model`: the 3D view with `hide: ["levels"]`, a plan by its
    level's name, and a part of either with `region`.
 4. Give imported columns and floors their real types before anything is
@@ -128,10 +136,11 @@ the imported model as the architect's (name it after their file, tidy it, add
 nothing to it) and build the structure in a model of its own that shows the
 architect's as a **reference**:
 
-1. `create_bim_model` for the structure. Its script starts with
-   `link {file: "<the architect model's documentId>", name: "Architect"}` and
-   a `level` for each level of the architect's model that the structure uses,
-   with the same name and elevation (its `summary` lists them).
+1. `create_bim_model` for the structure, then one `edit_bim_model` that
+   starts with `link_bim_models {file: "<the architect model's documentId>",
+   name: "Architect"}` and `add_bim_levels` for each level of the architect's
+   model that the structure uses, with the same name and elevation (its
+   `summary` lists them).
 2. The reference is grey in every view and in the app's 3D view (a picture
    of the structure alone: `view_bim_model` with `references: false`). It cannot be
    changed from the structure, and it is not counted, scheduled or exported
@@ -139,8 +148,8 @@ architect's as a **reference**:
 3. The reference follows its file. When the architect's model changes, the
    structure shows the new one at its next view or save.
 4. A new revision from the architect is a new model made from their new file.
-   In the structure, `delete` the old link's element and `link` the new
-   model. Nothing of the structure hangs on the reference, so nothing is lost;
+   In the structure, `delete_bim_elements` the old link's element and
+   `link_bim_models` the new model. Nothing of the structure hangs on the reference, so nothing is lost;
    then look where the two no longer agree.
 
 ### A large reference: a scan, a whole plant, a neighbour
@@ -160,7 +169,7 @@ of thousands of elements makes each save slow, however small the change.
 - A save that takes longer than a call can wait answers `saving: true`. The
   change is not lost and must not be sent again. Call `read_bim_model`: it
   waits for the save, answers with the new version, and carries the change's
-  own answer (each line's result) in `earlierSave`, or why it was not saved.
+  own answer (each item's result) in `earlierSave`, or why it was not saved.
 - If your app itself reports that a call timed out, the change may still have
   been saved. Read the model's version before repeating anything: a version
   that rose holds the change.
@@ -171,8 +180,8 @@ of thousands of elements makes each save slow, however small the change.
 
 When the user wants the models seen together (the architect's, the structure,
 a supplier's, the existing buildings), make a **combined model**: a model
-whose script only links the others, one `link {file, name}` each, up to
-twelve. It holds no elements of its own, so each model stays its owner's and
+that only links the others, `link_bim_models` with an item `{file, name}`
+each, up to twelve. It holds no elements of its own, so each model stays its owner's and
 the combined one always shows their latest versions. An IFC file of the
 project is linked the same way. In AltoDocs the person sees each linked model
 in its own colours, can hide or fade any of them, looks through their
@@ -192,7 +201,7 @@ with each element's model, id, type and level, and where it is.
 - Run it after building or moving members, before you report that the
   structure fits.
 - Sort what you find before telling the user. A **mistake of yours** (a beam
-  through a window, a column in a doorway) is fixed with `edit_bim_model` and
+  through a window, a column in a doorway) is fixed with the BIM tools and
   searched again. **The same thing in both models** (the architect drew the
   concrete wall the structure also holds) is no mistake: say so, by kind and
   number, and ask whether it stands. Anything else is the user's to decide:
@@ -205,8 +214,8 @@ with each element's model, id, type and level, and where it is.
   **Clashes** in the model's window, which compares IFC files too.
 - **Inside one model** (new steel against the existing structure it stands
   in, beams against a stair): make a view filter for each part and give the
-  two names in `within`. By phase:
-  `filter {name: "New", categories: ["beams", "structural columns"], rules: [{field: "Phase Created", op: "equals", value: "New Construction"}]}`
+  two names in `within`. By phase, `set_bim_view_filters` with the item
+  `{name: "New", categories: ["beams", "structural columns"], rules: [{field: "Phase Created", op: "equals", value: "New Construction"}]}`
   and the same with `"Existing"`; by kind: a filter per list of categories.
   Members that are joined share volume and are listed too (a beam framing
   into a column): tell those from real clashes by where they are, and say
@@ -220,7 +229,7 @@ green `#39ff14`, steel dark red `#8b0000`, insulation that belongs to the
 structure orange `#ff8c00`. Name the materials in the project's language and
 make them first:
 
-- `material {name, color, cut?}`; `cut` is the pattern a section or plan
+- `set_bim_materials {name, color, cut?}`; `cut` is the pattern a section or plan
   shows where it cuts the material.
 - **Reinforced concrete is cut white** (`cut: "none"`): its outline and its
   bars, nothing else, as structural drawings show it. The stipple
@@ -233,62 +242,67 @@ make them first:
   blinding type 100 mm wider under each strip footing, and a pad 200 mm wider
   under each pad footing, painted with it. Say so in the notes of a detail.
 - Walls, floors and roofs take it in their type's layers:
-  `type {category: "wall", name, layers: [{function: "structure", material, thickness}]}`.
+  `set_bim_types {category: "wall", name, details: {layers: [{function: "structure", material, thickness}]}}`.
 - **Steel is the library's own material `Metal`, given the steel colour**:
-  `material {name: "Metal", color: "#8b0000"}`. A catalogue beam type is made
-  without a `material` (`type {category: "beam", name, profile}`): it is of
+  `set_bim_materials {name: "Metal", color: "#8b0000"}`. A catalogue beam type
+  is made without a `material` (`set_bim_types {category: "beam", name, profile}`): it is of
   Metal then, and only a catalogue profile of Metal has a weight in
   schedules. Of any other material it weighs 0 there. A steel section that is
   not in the catalogue (a flat bar, a plate) names it:
-  `type {category: "beam", name, width, depth, material: "Metal"}`; it has no
+  `set_bim_types {category: "beam", name, width, depth, material: "Metal"}`; it has no
   weight in schedules: work it out from its section and length, and say so.
 - Concrete beams and strip footings take their material in the type:
-  `type {category: "beam", name, width, depth, material}`.
+  `set_bim_types {category: "beam", name, width, depth, material}`.
 - Structural columns and pad footings have types without a material: after
-  placing them, `paint {ids: [...], material}` (steel columns with `Metal`).
+  placing them, `paint_bim_elements {ids: [...], material}` (steel columns
+  with `Metal`).
   Their weight does not depend on it. The paint's colour is in the pictures,
   the 3D model and an exported IFC file.
 
-There is no command for a pile or a brace. A pile is a structural column of a
-type named as one, placed below its footing (`structural_column {at, type,
+There is no tool for a pile or a brace. A pile is a structural column of a
+type named as one, placed below its footing (`add_bim_columns {at, type,
 level, base_offset, height}`) and painted as concrete; a brace is a beam from
-one level to the next (`beam {points, type, level, offset, end_offset}`). Say so when you report quantities: piles are
+one level to the next (`add_bim_beams {points, type, level, offset, end_offset}`). Say so when you report quantities: piles are
 scheduled among the structural columns.
 
 ### Stairs, railings and repeated members
 
-- `stair {start, end, top_level, width, type}` builds a stair to the next
-  level; its stair type says what it is made of. Concrete: `type {category:
-  "stair", name, waist: 150}`, a slab under its steps. An open steel stair:
-  `type {category: "stair", name, construction: "stringers", tread_thickness,
-  riser_thickness: 0, stringer_width, stringer_depth, material: "Metal"}`,
-  e.g. 12 by 250 flat-bar stringers down its sides. `landings`, `spiral`,
-  `path`, `sketch` and `multistorey` give turned, curved and many-storey
-  stairs (`list_bim_commands` gives each).
-- A guardrail on a landing is `railing {path: [[x, y], …], level,
+- `add_bim_stairs {start, end, top_level, width, type}` builds a stair to the
+  next level; its stair type says what it is made of. Concrete:
+  `set_bim_types {category: "stair", name, details: {waist: 150}}`, a slab
+  under its steps. An open steel stair: `set_bim_types {category: "stair",
+  name, material: "Metal", details: {construction: "stringers",
+  tread_thickness, riser_thickness: 0, stringer_width, stringer_depth}}`,
+  e.g. 12 by 250 flat-bar stringers down its sides. `landings` gives turned
+  stairs; `details` takes `spiral`, `path`, `sketch` and `multistorey` for
+  curved and many-storey ones.
+- A guardrail on a landing is `add_bim_railings {path: [[x, y], …], level,
   base_offset}`: it runs along the points, at that height in mm over the
-  level.
-  A railing on a stair or a ramp made by `stair` or `ramp` is
-  `railing {host}`. Its type sets the rail's height and the balusters'
-  spacing (`type {category: "railing", name, height, spacing}`).
-- `copy {ids, by: [dx, dy, dz]}` copies elements, `dz` mm higher; a script
-  line's reply names the new ids (`@b = beam {…}` then `"ids": ["@b.ids.0"]`).
-  There is no array: members that repeat along or up a building are a copy
-  each, or a line each with their own `level` and `offset`. `modify` takes a
-  level by its name (`level: "Level 3"`).
+  level. A railing on a stair is `add_bim_railings {host}`. Its type sets the
+  rail's height and the balusters' spacing (`set_bim_types {category:
+  "railing", name, height, details: {spacing}}`).
+- `copy_bim_elements {ids, by: [dx, dy, dz]}` copies elements, `dz` mm higher;
+  its answer names the new ids. An item given `as: "b"` is referred to by a
+  later item of the same change as `"@b.id"` (or `"@b.ids.0"`, a beam's or a
+  wall's first). There is no array: members that repeat along or up a
+  building are a copy each, or an item each with their own `level` and
+  `offset`. `modify_bim_elements` takes a level by its name
+  (`fields: {level: "Level 3"}`).
 
 ### Drawings on sheets
 
-`project_info {name, number, client, …}` fills every title block. A sheet is
-`sheet {number, name, size: "ISO A1"}`; `place {sheet, view, scale}` puts a
+`set_bim_project_info {name, number, client, …}` fills every title block. A
+sheet is `add_bim_sheets {number, name, size: "ISO A1"}`;
+`place_bim_views {sheet, view, scale}` puts a
 plan, a section or the 3D view on it, and answers with a `warning` when the
 view reaches past the paper (choose a smaller scale or a larger sheet).
 A view takes more room than its `size` says: its level names, grid bubbles
-and what it shows of a linked model are drawn too. So after `place`, and
-after moving a view with `modify {id, at}`, read `sheets` in the answer: it
+and what it shows of a linked model are drawn too. So after placing, and
+after moving a view with `modify_bim_elements {id, fields: {at}}`, read
+`sheets` in the answer: it
 names a view that reaches past the frame and views that lie over each other.
 Move the view, place it at a smaller scale, or give the sheet a larger paper
-(`modify {id, size: "ISO A0"}`), then look at the sheet: `view_bim_model`
+(`modify_bim_elements {id, fields: {size: "ISO A0"}}`), then look at the sheet: `view_bim_model`
 with its number. `export_bim_model` saves the sheets as one PDF in the
 project. That PDF follows the model: every later save prints it again in its
 place, so a report that has it as an annex shows the model as it is. To print
@@ -296,15 +310,16 @@ a PDF exported before again, export with its `fileId`.
 
 ### Reinforced concrete: bars, lists and detail drawings
 
-- `reinforce {host | hosts, cover, grade, grade_stirrup, …}` lays the bars the
+- `reinforce_bim_members {host | hosts, cover, grade, grade_stirrup, …}` lays the bars the
   engineer gives (count, diameter, spacing: from the design, a calculation
   or the user; the engine sets none) inside the cover, checks that they fit
   and says what to change. Always give `grade` as the project names it
   (e.g. `"B500B"`); left out, it is CA-50, a Brazilian grade. Reinforcing a
   member again replaces the bars it laid. Members alike share a
-  `reinforcement_preset {name, kind, params}`, used as `reinforce {preset}`.
+  preset (`set_bim_reinforcement_presets {name, kind, params}`), used as
+  `reinforce_bim_members {preset}`.
 - `check: "EN 1992-1-1"` with `exposure` (X0, XC1 … XS3), `fck` and `fyk`
-  adds `notes` to the line's answer, each naming a clause where the bars fall
+  adds `notes` to the item's answer, each naming a clause where the bars fall
   short of the usual detailing limits: cover, bar sizes and spacings,
   stirrups, least and most steel. They are notes on detailing, not a design:
   no resistance is checked. They use the standard's recommended values
@@ -326,21 +341,22 @@ a PDF exported before again, export with its `fileId`.
   `level` and `list.ids` (members or bars) narrow each. For the bending
   shop, `export_bim_model` writes the same as a download:
   `{format: "xlsx", table: {kind: "steel_list", level?, ids?, stock_length?}}`.
-- `rebar_detail {hosts, sheet?, scale?, stations?, list?}` draws each
+- `add_bim_rebar_details {hosts, sheet?, scale?, stations?, list?}` draws each
   reinforced member in detail: a beam's elevation with a section at each
   zone of stirrups, a column standing up, a footing or a floor in plan,
   every set of bars tagged `N1 3 ø20 C=5940` (mark, count, diameter, cut
   length) and its steel list under it. A member without bars is refused:
   reinforce it first. Its view is named after the member ("Beam 100006
-  Detail"; `rename` gives it another name) and is looked at by that name with
+  Detail") and is looked at by that name with
   `view_bim_model`. With `sheet` the details are placed on it and, when the
   sheet holds only details, laid out in rows from the top left as the model
-  is saved: the line's `arranged` says so, or why not (they do not all fit:
+  is saved: the item's `arranged` says so, or why not (they do not all fit:
   a larger paper or a second sheet). Look at the sheet before exporting it.
-  To place them yourself, move each viewport with `modify {id, at}` (the
-  ids are in the answer) in the same script, and they are left where you
-  put them. After the bars change, `rebar_detail {hosts}` on the same member draws it
-  again in its place.
+  To place them yourself, move each viewport with
+  `modify_bim_elements {id, fields: {at}}` (the ids are in the answer) in the
+  same change, and they are left where you put them. After the bars change,
+  `add_bim_rebar_details {hosts}` on the same member draws it again in its
+  place.
 
 ## A model that will be analysed (FEM)
 
@@ -354,19 +370,19 @@ What does not meet in the BIM model does not carry in the analysis. So:
   column they rest on: to the walls' centre lines and over the columns'
   centres. A floor's top is at its level (or `offset` over it).
 - **Walls stand storey over storey on the same line**, each from its level
-  to the level above (`wall {points, level, top_level}`, or no height at
+  to the level above (`add_bim_walls {points, level, top_level}`, or no height at
   all: up to the next level). The same for **columns**, level to level, one over the other. A
   wall or column given a `height` that stops short of the floor above
   carries nothing from it.
 - **A hole is an opening, not a notch**: a stair or a shaft is the floor's
-  `openings` (`floor {boundary, openings: [[[x,y],…]], …}`) or a `shaft`
-  through several floors, with the outline left whole. Doors and windows are
-  `door` and `window` in their wall. A door without a `type` is 900 x 2100 mm
+  `openings` (`add_bim_floors {boundary, openings: [[[x,y],…]], …}`), the
+  same hole in each floor, with the outline left whole. Doors and windows are
+  `add_bim_doors` and `add_bim_windows` in their wall. A door without a `type` is 900 x 2100 mm
   (the starter types are `Single 900 x 2100` and `Single 800 x 2100`); for
-  another size make the type first (`type {category: "door", name, width,
-  height}`).
-- **Foundations**: `footing {at, level}` under each column and
-  `strip_footing {points, level}` under each bearing wall, at the lowest
+  another size make the type first (`set_bim_types {category: "door", name,
+  width, height}`).
+- **Foundations**: `add_bim_footings {at, level}` under each column and
+  `add_bim_strip_footings {points, level}` under each bearing wall, at the lowest
   level. The analysis holds a wall or column where it stands on the ground
   or on a footing; the footings themselves are not analysed.
 - **Only what carries** goes in the model that is analysed: every wall of it
@@ -403,7 +419,7 @@ A plan, a section, a sheet or the 3D view goes into a report as a picture
 block whose source is the model: `{fileId: "<the model's documentId>", view:
 "A-A"}`, the view named as `view_bim_model` names it (`references: false`
 leaves the linked models out). The figure stays linked to the model: each time
-`edit_bim_model` saves the model, the pictures of its views are drawn again in
+a change saves the model, the pictures of its views are drawn again in
 the reports that show them, and its answer names those reports (`pictures`).
 A report it could not reach (changed meanwhile, or a picture with marks made
 in AltoDocs on it) is named with the reason; draw that picture again with
@@ -418,7 +434,7 @@ per view filter of the model). The framing is kept with the figure and applied
 at every drawing. Look at it first with `view_bim_model` and the same fields.
 
 - **A figure that explains, coloured from the model.** Make a view filter in
-  the model per group the figure shows (`filter {name, categories, rules}`,
+  the model per group the figure shows (`set_bim_view_filters {name, categories, rules}`,
   e.g. one per construction section of Project 271, named as the section is:
   "KA1 Betonkonstruktioner"), then give each its colour in `colours`. The
   model holds which element is in which group; the figure only colours it.
@@ -453,29 +469,36 @@ at every drawing. Look at it first with `view_bim_model` and the same fields.
   before it is changed. An element of a linked model is changed in that
   model's own file: the card names it.
 
-## Commands
+## The tools
 
-Never guess a command's parameters: read them with `list_bim_commands`
-(`filter: "beam"`, or `commands: ["reinforce"]`). Millimetres; x east,
-y north, z up.
+Each tool's items say what they take: never send a field they do not name.
+Fields an element has many of go in `details` (a type's layers, a stair's
+spiral) or, to change an element, in `fields`. Millimetres; x east, y north,
+z up.
 
-- Steel: `type {category: "structuralcolumn" | "beam", name, profile: "HEB 240" | "IPE 300"}`,
-  then `structural_column {at, type, level}` and `beam {points, closed?, type, level}`.
-- Concrete: `type {category: "floor", name, thickness}`, `floor {boundary, openings?, type, level, structural: true}`
-  (`openings`: the holes in it, each a loop of corners), `footing {at, type, level}` under a column,
-  `strip_footing {points, type, level}` under a wall.
-- Levels: `level {elevation, name}`; an existing one is moved with `modify {id, elevation}`.
-- Rebar by rule: `reinforce {host | hosts, cover, grade, bottom, top, stirrup…}`; it
+- Steel: `set_bim_types {category: "structuralcolumn" | "beam", name, profile: "HEB 240" | "IPE 300"}`,
+  then `add_bim_columns {at, type, level}` and `add_bim_beams {points, closed?, type, level}`.
+- Concrete: `set_bim_types {category: "floor", name, thickness}`, `add_bim_floors {boundary, openings?, type, level, structural: true}`
+  (`openings`: the holes in it, each a loop of corners), `add_bim_footings {at, type, level}` under a column,
+  `add_bim_strip_footings {points, type, level}` under a wall. Walls: `add_bim_walls {points, type, level}`.
+- Levels and grids: `add_bim_levels {elevation, name}`, `add_bim_grids {start, end, name}`; an existing
+  level is moved with `modify_bim_elements {id, fields: {elevation}}`.
+- Changing what is there: `modify_bim_elements`, `move_bim_elements`, `copy_bim_elements`,
+  `rotate_bim_elements`, `mirror_bim_elements`, `delete_bim_elements`, `paint_bim_elements`.
+- Rebar by rule: `reinforce_bim_members {host | hosts, cover, grade, bottom, top, stirrup…}`; it
   checks that the bars fit and says what to change ("Reinforced concrete" above).
-- Views: `section {start, end, name}`; sheets: `sheet {number, name}` then `place {sheet, view}`.
+- Views and drawings: `add_bim_sections {start, end, name}`, `add_bim_elevations`, `duplicate_bim_views`,
+  `set_bim_view_scales`, `set_bim_view_filters`, `add_bim_dimensions`, `add_bim_tags`, `add_bim_text_notes`;
+  sheets: `add_bim_sheets {number, name}` then `place_bim_views {sheet, view}`, `add_bim_rebar_details`.
+- The project: `set_bim_project_info`, `set_bim_phases`, `link_bim_models`.
 
-Name a line's result with `as` and refer to it later as `"@name.id"` (or
-`"@name.ids.0"`), so one script builds the whole model. A script is one
-change: a refused line saves nothing, and the answer names it, so a script
-is run, not tried first (`dryRun` sends it twice; see "How the work goes").
-Commands that read or write files are refused;
-files come in and go out through these tools only, and `link` names a model
-of the project by `file`, never by a path.
+A change is all or nothing: a refused item saves nothing, and the answer
+names it, so a change is sent, not tried first (`dryRun` sends it twice; see
+"How the work goes"). Give an item `as: "name"` and refer to it later in the
+same change as `"@name.id"` (or `"@name.ids.0"`), so one `edit_bim_model`
+builds the whole model. Files come in and go out through these tools only,
+and `link_bim_models` names a model of the project by `file`, never by a
+path.
 
 Check the work before reporting it: `view_bim_model` shows the 3D view, a
 plan, a section or a sheet (`hide` leaves categories out of the picture and

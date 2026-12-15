@@ -1,6 +1,6 @@
 {
   "endpoint": "https://app.altodocs.io/mcp",
-  "toolCount": 242,
+  "toolCount": 278,
   "scopes": [
     "documents:read",
     "documents:write",
@@ -265,7 +265,6 @@
       "evaluate_calculation"
     ],
     "altodocs-bim": [
-      "list_bim_commands",
       "request_model_upload",
       "create_bim_model",
       "edit_bim_model",
@@ -273,11 +272,124 @@
       "find_bim_clashes",
       "accept_bim_clashes",
       "view_bim_model",
-      "export_bim_model"
+      "export_bim_model",
+      "add_bim_levels",
+      "add_bim_grids",
+      "add_bim_walls",
+      "add_bim_columns",
+      "add_bim_beams",
+      "add_bim_floors",
+      "add_bim_footings",
+      "add_bim_strip_footings",
+      "add_bim_stairs",
+      "add_bim_railings",
+      "add_bim_doors",
+      "add_bim_windows",
+      "set_bim_types",
+      "set_bim_materials",
+      "reinforce_bim_members",
+      "set_bim_reinforcement_presets",
+      "modify_bim_elements",
+      "move_bim_elements",
+      "copy_bim_elements",
+      "rotate_bim_elements",
+      "mirror_bim_elements",
+      "delete_bim_elements",
+      "paint_bim_elements",
+      "add_bim_sections",
+      "add_bim_elevations",
+      "duplicate_bim_views",
+      "set_bim_view_filters",
+      "set_bim_view_scales",
+      "add_bim_dimensions",
+      "add_bim_tags",
+      "add_bim_text_notes",
+      "add_bim_sheets",
+      "place_bim_views",
+      "add_bim_rebar_details",
+      "link_bim_models",
+      "set_bim_project_info",
+      "set_bim_phases"
     ]
   },
   "tools": {
     "accept_bim_clashes": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_beams": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_columns": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_dimensions": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_doors": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_elevations": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_floors": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_footings": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_grids": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_levels": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_railings": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_rebar_details": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_sections": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_sheets": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_stairs": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_strip_footings": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_tags": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_text_notes": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_walls": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "add_bim_windows": {
       "scope": "documents:write",
       "requires": []
     },
@@ -669,6 +781,10 @@
       "scope": "documents:write",
       "requires": []
     },
+    "copy_bim_elements": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "create_bim_model": {
       "scope": "documents:write",
       "requires": []
@@ -709,6 +825,10 @@
       "scope": "documents:write",
       "requires": []
     },
+    "delete_bim_elements": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "delete_document_block": {
       "scope": "documents:write",
       "requires": []
@@ -746,6 +866,10 @@
       "requires": []
     },
     "delete_spreadsheet_sheet": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "duplicate_bim_views": {
       "scope": "documents:write",
       "requires": []
     },
@@ -858,12 +982,12 @@
       "scope": "documents:write",
       "requires": []
     },
-    "link_documents": {
+    "link_bim_models": {
       "scope": "documents:write",
       "requires": []
     },
-    "list_bim_commands": {
-      "scope": "documents:read",
+    "link_documents": {
+      "scope": "documents:write",
       "requires": []
     },
     "list_documents": {
@@ -902,6 +1026,18 @@
       "scope": "projects:create",
       "requires": []
     },
+    "mirror_bim_elements": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "modify_bim_elements": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "move_bim_elements": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "move_document": {
       "scope": "documents:write",
       "requires": []
@@ -915,6 +1051,14 @@
       "requires": []
     },
     "move_technical_drawing": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "paint_bim_elements": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "place_bim_views": {
       "scope": "documents:write",
       "requires": []
     },
@@ -994,6 +1138,10 @@
       "scope": "documents:write",
       "requires": []
     },
+    "reinforce_bim_members": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "remove_empty_folder": {
       "scope": "documents:write",
       "requires": []
@@ -1046,6 +1194,10 @@
       "scope": "documents:write",
       "requires": []
     },
+    "rotate_bim_elements": {
+      "scope": "documents:write",
+      "requires": []
+    },
     "save_best_practice_block": {
       "scope": "documents:write",
       "requires": []
@@ -1067,6 +1219,34 @@
       "requires": []
     },
     "set_action_type": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "set_bim_materials": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "set_bim_phases": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "set_bim_project_info": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "set_bim_reinforcement_presets": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "set_bim_types": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "set_bim_view_filters": {
+      "scope": "documents:write",
+      "requires": []
+    },
+    "set_bim_view_scales": {
       "scope": "documents:write",
       "requires": []
     },
