@@ -98,7 +98,8 @@ The picture, its marks and its place stay.
 
 - On a photo, give labels `background: "white"` so they stay legible.
 - `mmPerPixel`, from a known length in the picture, makes a dimension print
-  its real length.
+  its real length; `unit` (`mm` by default, `cm`, `m`, `in`, `ft` for feet and
+  inches) is what it reads in. Use the user's units.
 - The marks you send replace the ones this tool drew before (an empty list
   removes them): repeat those that stay. The picture itself never changes;
   the marks stay editable in AltoDocs.

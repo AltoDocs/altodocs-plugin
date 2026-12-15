@@ -113,6 +113,10 @@ length in the picture (a stated span, a scale bar). Without one it is a pixel
 count: do not present it as a measurement. A photograph taken at an angle has
 no single scale.
 
+Dimensions read in millimetres unless `unit` says otherwise: `cm`, `m`, `in`,
+or `ft` (feet and inches, 12'-6 1/2"). Use the user's units; someone working in
+feet and inches gets `ft`. `mmPerPixel` stays in millimetres either way.
+
 A picture that already carries marks made in AltoDocs is refused: those are
 edited there, by the user or by Konrad beside the open report. Pictures larger
 than 9 megapixels are not drawn on here either. Report either limit as it is.

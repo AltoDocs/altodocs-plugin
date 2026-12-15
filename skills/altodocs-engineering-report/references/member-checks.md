@@ -50,6 +50,9 @@ most two beams per call.
   unknown name is refused with the family's list. A custom member
   (`{"material": "custom"}` with E in MPa and I in mm4 beside it) is analysed
   but not checked for resistance.
+- **Partial factors**: `annex` on the member, `"DK"` the Danish annex (γM0
+  1.10, γM1 1.20; the default when left out) or `"EN"` the EN 1993-1-1
+  recommended values (1.00, 1.00), for a project outside Denmark.
 - **Lateral-torsional buckling**: `restrained: true` means fully restrained.
   Otherwise give `C1` for the moment shape (about 1.13 uniform load, 1.35
   central point load; default 1) and, for a load on the top flange,
@@ -142,7 +145,9 @@ supports, loads. Metres, kN, kN/m, kN·m; negative Fy and q act downward.
   their ids; category dl, sdl, live, snow, wind, custom), `selfWeight`
   (`{"loadCase": "…"}`), `secondOrder` (when α_cr < 3), `loadSetup` (only the
   fields to change), `design` (restraint spacing of columns and rafters,
-  vertical and sway limits), deflection limits.
+  vertical and sway limits), deflection limits, `steelAnnex` (the partial
+  factors of every steel member: "DK" Danish annex, the default, or "EN"
+  recommended values; read back with the factors used).
 - `elements` replaces all members: each `{"location": [[0, 0], [0, 5]]}` with
   an optional own `member`, `releases` (pinned ends) and `axial`
   ("tension-only" for bracing). Nodes are numbered again from the

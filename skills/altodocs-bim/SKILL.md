@@ -333,10 +333,13 @@ a PDF exported before again, export with its `fileId`.
   length) and its steel list under it. A member without bars is refused:
   reinforce it first. Its view is named after the member ("Beam 100006
   Detail"; `rename` gives it another name) and is looked at by that name with
-  `view_bim_model`. With `sheet` the details are placed on it, loosely: read
-  `sheets` in the answer, move each viewport with `modify {id, at}` (the
-  viewport ids are in the answer), then look at the sheet before exporting
-  it. After the bars change, `rebar_detail {hosts}` on the same member draws it
+  `view_bim_model`. With `sheet` the details are placed on it and, when the
+  sheet holds only details, laid out in rows from the top left as the model
+  is saved: the line's `arranged` says so, or why not (they do not all fit:
+  a larger paper or a second sheet). Look at the sheet before exporting it.
+  To place them yourself, move each viewport with `modify {id, at}` (the
+  ids are in the answer) in the same script, and they are left where you
+  put them. After the bars change, `rebar_detail {hosts}` on the same member draws it
   again in its place.
 
 ## A model that will be analysed (FEM)

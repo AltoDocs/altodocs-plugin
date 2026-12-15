@@ -96,7 +96,8 @@ followed by what it shows (`→"…"`); send text back as you read it.
 A blank-background markup sketch: lines (with `arrow`), rectangles, circles,
 dimensions and text, in pixels with (0,0) top-left; width 200–1600, height
 150–1200, 1–150 shapes with unique ids. `mmPerPixel` makes a dimension print
-its real length. `update_document_drawing` replaces the whole drawing, so
+its real length, in `unit` (`mm` by default, `cm`, `m`, `in`, or `ft` for feet
+and inches). `update_document_drawing` replaces the whole drawing, so
 repeat the shapes that stay. The method is in `altodocs-markup`.
 
 ## Pictures and figures
