@@ -92,12 +92,6 @@ The short version of [grammar](references/grammar.md):
 - Subscripts: f_yk, `gamma_M0`; two parts as `A_s_prov` (shown A_s,prov).
 - Functions: `sqrt`, `min`, `max`, `abs`, `sin`, `ln`, `log10`, `round`.
   Constants `pi` and `gravity`; no `g` or `e`.
-- A function of your own: `f(x, y) := …`, used as `f(3 m, 4 m)`; it reads the
-  names above it. `root(f(x), x)` gives the x where f(x) = 0, from the value
-  of x above.
-- A vector: `y := [62.5; 193.75; 325] mm`, an element `y[2]`, a sum over an
-  index `summation(A[k]*y[k], k, 1, 3)`. Elements are numbered from 0 unless
-  the sheet says `ORIGIN := 1` above them (as Mathcad sheets do).
 - Check: `Check_M := if(U_M <= 1, "OK", "NOT OK")`.
 - Display: `display: {unit: "kN*m", decimals: 1}` on the region.
   `format: "percentage"` only for a value without unit.
@@ -131,20 +125,6 @@ the app are not redrawn. Material grades and steel sections with their values:
 `search_library`.
 4. Read `evaluation.errors` in the answer; then `evaluate_worksheet` and report
    before and after, with the same link.
-
-**Input that comes from elsewhere** (forces from an analysis program, a member
-list, test results) is not typed as variables. Put it in a spreadsheet of the
-project (`create_spreadsheet`, `write_spreadsheet_table`) and link it with
-`set_spreadsheet_link` (toolbox `worksheet-advanced`): `fileId`, the range
-shown, and `values: [{name: "N_Ed", cell: "C3", unit: "kN"}]`. Each name is
-then a value for every formula below the view; place the view above them and
-never define the same name on the worksheet. When the spreadsheet changes, by
-a person, an imported Excel file or a program writing its cells, the worksheet
-follows: `evaluate_worksheet` reads the cells as they are now and lists under
-`spreadsheets` what differs from the saved sheet; `set_spreadsheet_link` with
-the view's `id` alone saves the new readings. `read_worksheet` lists each view
-under `spreadsheetViews`. Nothing goes from the worksheet into the spreadsheet.
-A printed report shows the saved readings: save them before printing.
 
 Corrections come first: when the user corrects a value, change that region
 before anything else. Keep unrelated regions, notes, styles, pictures and
@@ -199,9 +179,8 @@ pictures or Python cells into exactly this. Details: [layout](references/layout.
   report a Python output you have not read back.
 - `export_document_pdf` prints reports, not a standalone sheet: the user prints
   that from MathCanvas.
-- It has no ranges (`k := 1..10`) and does not read values from another
-  worksheet. Functions of your own (`f(x, y) := …`), `root`, vectors, elements
-  and sums over an index are in the grammar reference.
+- It has no vectors, matrices, ranges or user-defined functions, and does not
+  read values from another worksheet.
 - It does not redraw marks a person drew on a technical drawing in the app.
 - It does not certify a design. A check that reads OK is the formula's result
   for the inputs given.

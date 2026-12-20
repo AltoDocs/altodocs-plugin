@@ -209,13 +209,8 @@ upload address cannot be reached: [uploads](references/uploads.md).
   try other IDs.
 - **Refused (422) or not supported.** Report the reason as given. Do not work
   around it by recreating, copying or retyping a file.
-- **Part of Professional, or the free plan is full.** An account without a
-  Professional seat works on the free plan: it reads its projects and makes
-  and edits reports, calculations, spreadsheets, Load files and drawings, with
-  a limit on how many files it holds. Printing to PDF and BIM models are part
-  of Professional. Say what the refusal says, once, with its link, and go on
-  with what the free plan does: a file that is saved can be opened and printed
-  in AltoDocs by the user.
+- **No AI access.** Running the tools needs a Professional seat (AI & MCP) on
+  the user's AltoDocs account.
 
 ## What the tools cannot do
 

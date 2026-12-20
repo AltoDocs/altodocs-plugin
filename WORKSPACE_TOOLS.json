@@ -1,6 +1,6 @@
 {
   "endpoint": "https://app.altodocs.io/mcp",
-  "toolCount": 279,
+  "toolCount": 278,
   "scopes": [
     "documents:read",
     "documents:write",
@@ -33,7 +33,6 @@
       "tidy_layout",
       "add_region",
       "set_worksheet_settings",
-      "set_spreadsheet_link",
       "select_choice",
       "add_python_cell",
       "update_python_cell",
@@ -1292,10 +1291,6 @@
       "requires": []
     },
     "set_spreadsheet_layout": {
-      "scope": "documents:write",
-      "requires": []
-    },
-    "set_spreadsheet_link": {
       "scope": "documents:write",
       "requires": []
     },

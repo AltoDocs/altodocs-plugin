@@ -77,14 +77,7 @@ Refused, with a reason, never guessed: a slash (`q\cdot L^2/8`), a fraction
 touching a factor, `\times`, `\div`, `\pm`, `\mathrm{kN}` as a unit, `\log`
 without a base. Not defined: `e` (write `\exp(1)`), `g` (write
 `\operatorname{g_n}` or define g first). Names written
-side by side (`qL`) are one name.
-
-Vectors: `y := \begin{bmatrix}62.5\\193.75\\325\end{bmatrix}\operatorname{mm}`
-(or `\left[62.5;193.75;325\right]\operatorname{mm}`), an element
-`y\left[2\right]`, a sum over an index `\sum_{k=1}^{3}y\left[k\right]`. The
-first element is number 0 unless an expression above defines `ORIGIN := 1`. A
-vector result comes back in `formatted` (`[62.5; 193.75; 325] mm`), with `value`
-null. There are no ranges.
+side by side (`qL`) are one name. There are no vectors, matrices or ranges.
 
 ## Reading the answer
 

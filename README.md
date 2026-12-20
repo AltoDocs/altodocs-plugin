@@ -76,17 +76,6 @@ Upload plugin. A directory listing becomes installable only after Anthropic's
 review and publication. Workplaces may require an Owner to add the connector
 or approve the plugin before members connect their own accounts.
 
-### Google Antigravity
-
-The same repository is an Antigravity plugin (the Antigravity app, CLI and IDE),
-with the same skills and connector:
-
-```
-agy plugin install https://github.com/AltoDocs/altodocs-plugin
-```
-
-The first AltoDocs tool call opens the AltoDocs sign-in in your browser.
-
 - [Documentation](https://altodocs.io/docs#section-mcp)
 - [Setup](https://altodocs.io/integrations)
 - [Privacy policy](https://altodocs.io/privacy/): how AltoDocs handles privacy and your data
