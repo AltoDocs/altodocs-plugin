@@ -39,9 +39,18 @@ document information, sign-off and the classes table:
 
 1. **Hovedstatik for bygværket.** *Statisk system*: the static systems and
    models tied to grid lines, each sketch named; for a software model, how
-   the general model becomes the program's. *Lodret lastnedføring*: the
-   `vertical` view; write the load path through the structure and why the
-   chosen bearing lines govern. *Vandret lastnedføring*, with sub-headings
+   the general model becomes the program's. *Lodret lastnedføring*: one
+   sub-heading per building, and under it one block per frame: the `takedown`
+   view with the frame's `takedownId`. The block is one page (the frame drawn
+   with its loads and base forces, the load on its way down, the design forces
+   at the bases) and has no heading of its own, so the sub-heading names the
+   frame. A building of bearing lines takes the `vertical` view, which prints
+   every line. Write one sentence on the load path and why the chosen frames
+   or bearing lines govern, and never a typed table or a paragraph that
+   repeats the view's numbers. A frame's full calculation (`parts:
+   ["ladder"]`) is not part of A2.1 and not an annex of it: it stands in the
+   A2.2 of the frame's construction section, under the frame's *Laster*.
+   *Vandret lastnedføring*, with sub-headings
    *Vindlast*, *Imperfektioner*, *Seismisk påvirkning* (each one sentence
    referring to A1.1's heading; seismic `Ikke relevant.` with the reason when
    the project's combinations hold none) and *Fordeling til de stabiliserende
@@ -110,7 +119,7 @@ All seven stay, in this order:
 | 1 | Konstruktionsdels-ID | The ID as on the drawings and in the control plans; where the member sits in the section | The user, A3 |
 | 2 | Grundlag | Geometry, material, classes, partial factors, by reference to A1 | A reference to A1.1's heading, never the values again |
 | 3 | Statisk system | Supports, spans, load types, reaction types | The block's own drawing; one sentence |
-| 4 | Laster | Every load, combination and load case, and where each comes from | `apply_loads_to_beam` (its rows keep their sources), a schedule's rows from the Load file, or a load view of the assignment (`insert_load_view`, view `takedown` with its id) |
+| 4 | Laster | Every load, combination and load case, and where each comes from | `apply_loads_to_beam` (its rows keep their sources), a schedule's rows from the Load file, or a load view of the assignment (`insert_load_view`, view `takedown` with its id; for a frame with `parts: ["ladder"]`, its full calculation) |
 | 5 | Snitkræfter og reaktioner | Section forces for the critical cases, and the reactions passed on | The beam, frame, design app or schedule block |
 | 6 | Styrke (ULS) | Resistance against action in the critical section, utilisation | The block's checks; a worksheet for a check the block does not make |
 | 7 | Anvendelse (SLS) | Deflection or another limit against A1.1's requirement | The block's deflection check against the limit from A1.1, 4.2 |

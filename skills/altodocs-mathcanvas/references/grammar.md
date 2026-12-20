@@ -123,18 +123,68 @@ prefer `a/(b*c)`.
 - A check: `Check_M := if(U_M <= 1, "OK", "NOT OK")` shows `"OK"`.
 - Nest for more cases: `if(a > 4 kN, "big", if(a >= 3 kN, "mid", "small"))`.
 - A bare comparison `U <= 1` gives true or false; prefer the `if` form.
+- Between two limits: `if(A_min <= A_s <= A_max, "OK", "NOT OK")`.
 - A value local to one formula: `name <- value` inside it, as Mathcad's ←.
   `beta_1 := max(b <- 0.97 - 0.0025*f_c/MPa, 0.67)`. `b` never enters the sheet.
   Put a space in `a < -2` so it is not read as `<-`.
 
+## Functions of your own and root
+
+- A function is defined with its arguments after the name and used by calling
+  it: `sigma_s(x, y) := max(-f_yd, min(f_yd, E_s*eps_cu3*(x - y)/x))`, then
+  `sigma_s(293 mm, 62.5 mm)`. Arguments are names; they exist only inside the
+  formula and may be spelled like a unit (`s`, `m`).
+- Every other name in the formula is read where the function is defined, above
+  it, as in Mathcad: define the inputs first. A function shows no value of its
+  own (`evaluate_worksheet` gives "function of x, y").
+- A function may call the functions above it, and may be used in a solve block
+  and a program.
+- `root(f(x), x)` gives the x where the formula is zero, starting from the
+  value `x` has above (its guess value, which also gives the unit):
+  `x_g := 0.5*h`, then `x := root(N_cal(x_g) - N_Ed, x_g)`.
+  `root(f(x), x, a, b)` looks between two limits instead and needs no value
+  above; the formula must change sign between them.
+- With root inside a function, one section analysis serves every load case:
+  `x_NA(N) := root(N_cal(x_g) - N, x_g)`, `M_R(N) := M_Rd(x_NA(N))`.
+- A name before a bracket is a call. `x(a + b)` on a name that holds a value is
+  refused: write `x*(a + b)`.
+
+## Vectors, elements and sums
+
+- A vector is written in square brackets with `;` between its elements:
+  `y := [62.5; 193.75; 325] mm`, or with a unit on each element,
+  `F := [2 kN; 3 kN; 7 kN]`. An element may be a formula: `[d_2; h/2; h - d_2]`.
+  A matrix has `,` between the columns of a row: `T := [1, 2; 3, 4]`.
+  Square brackets never group: `[a + b]*c` is a vector of one element. Group
+  with round brackets.
+- An element is read by its index in square brackets: `y[2]`, `T[2, 1]`,
+  `y[n + 1]`. `y_2` is a name of its own, never an element.
+- The first element has the number `ORIGIN` holds, as in Mathcad: **0** unless
+  the sheet defines `ORIGIN := 1` above the formulas that read elements. A
+  sheet copied from Mathcad nearly always sets `ORIGIN := 1`; put it first.
+- A sum over an index: `summation(term, k, first, last)`, drawn as Σ:
+  `N_s := summation(A_s[k]*sigma_s(x, y[k]), k, 1, 5)`. `product(term, k, first,
+  last)` multiplies, drawn as Π. The index exists only inside the term; the
+  limits are whole numbers and may be names (`n`, `length(y)`).
+- A vector is calculated with as a whole: `2*y`, `y + z`, `y/2`, `max(y)`,
+  `min(y)`, `sum(y)`, `mean(y)`. `length(y)` counts its elements; `rows(T)` and
+  `cols(T)` count a matrix. A matrix times a vector is the matrix product.
+- A vector result is shown in one unit, `[62.5; 193.75; 325] mm`; a display
+  unit applies to every element. `evaluate_worksheet` gives it as `formatted`,
+  rounded as the sheet shows it, with its numbers by row in `elements` and
+  their unit in `unit`; its `value` is null.
+- Refused with a reason: an index outside the vector, an index or a limit that
+  is not a whole number, a sum whose last value is below its first, and the
+  definition of one element (`y[2] := …`): define the whole vector.
+
 ## What there is not
 
-- No vectors, matrices, ranges or iteration (`1..10`, `sum over i`). A value
-  per member belongs in a schedule (see the `altodocs-engineering-report`
-  skill); a table of options belongs in a combo box; an unknown on both sides
-  belongs in a solve block (both in [structures](structures.md)).
+- No ranges (`k := 1..10`), no definition of single elements, no transpose,
+  inverse or determinant. A value per member belongs in a schedule (see the
+  `altodocs-engineering-report` skill); a table of options belongs in a combo
+  box; an unknown on both sides belongs in a solve block (both in
+  [structures](structures.md)).
 - No conversion operator ("25 kN/m^3 to N/mm^3"). Set a display unit instead.
-- No user-defined functions `f(x) := …`. `x(…)` is refused: write `x*(…)`.
 - No `×`, `÷`, `±`.
 
 ## Display settings
@@ -176,4 +226,6 @@ Set `display` on a region (in `create_mathcanvas`, `add_region`,
 | `Unexpected operator ,` | decimal comma | dot decimal |
 | `Syntax error in part "²"` | Unicode power | `^2` |
 | `"kNm" is not defined` | not a unit | `kN*m` |
+| `"A_s_k" is not defined. An element of A_s is written A_s[k]` | the index written as a subscript | `A_s[k]` |
+| `Element 5 is outside y: its elements are 0 to 4` | the sheet counts from 0 | `ORIGIN := 1` above, or `y[4]` |
 | `Percentage formatting requires a unitless value` | percentage with a display unit | remove the unit or the format |

@@ -152,74 +152,15 @@ architect's as a **reference**:
    `link_bim_models` the new model. Nothing of the structure hangs on the reference, so nothing is lost;
    then look where the two no longer agree.
 
-### A large reference: a scan, a whole plant, a neighbour
+Three parts of this work are references of their own. Read the one a step needs:
 
-Every save draws all views of the model again (each plan, section and sheet,
-and the 3D view), with every element of what it links in them. A reference
-of thousands of elements makes each save slow, however small the change.
-
-- Link only what the model needs. From a scan or a large model, first make a
-  copy cropped to the part the structure stands in (a model of its own, with
-  the elements around the work and nothing else) and link that copy. A
-  reference of a few hundred elements costs nothing; several thousand make a
-  save take a minute.
-- A save that took long says so in `slow`, with the seconds and what was
-  drawn. Act on it before the model grows: crop the reference, or keep fewer
-  views.
-- A save that takes longer than a call can wait answers `saving: true`. The
-  change is not lost and must not be sent again. Call `read_bim_model`: it
-  waits for the save, answers with the new version, and carries the change's
-  own answer (each item's result) in `earlierSave`, or why it was not saved.
-- If your app itself reports that a call timed out, the change may still have
-  been saved. Read the model's version before repeating anything: a version
-  that rose holds the change.
-- One model is worked on at a time: while a save runs, other calls on BIM
-  models wait for it. Send calls one after the other, not side by side.
-
-### All models of a project together
-
-When the user wants the models seen together (the architect's, the structure,
-a supplier's, the existing buildings), make a **combined model**: a model
-that only links the others, `link_bim_models` with an item `{file, name}`
-each, up to twelve. It holds no elements of its own, so each model stays its owner's and
-the combined one always shows their latest versions. An IFC file of the
-project is linked the same way. In AltoDocs the person sees each linked model
-in its own colours, can hide or fade any of them, looks through their
-elements by kind, type and level (**Elements**), and sees where two of them
-clash (**Clashes**). A new model there also becomes the combined one in one
-click ("Show every model of the project here").
-
-### Where two models clash
-
-`find_bim_clashes` compares a model with every BIM model it links (the
-structure with the architect's), or, in a combined model, the linked models
-with each other; `with` names one other model. Two elements clash when they
-share more than 10 mm in every direction; elements that only touch do not. The
-answer counts the clashes by the kinds they are between and lists the deepest
-with each element's model, id, type and level, and where it is.
-
-- Run it after building or moving members, before you report that the
-  structure fits.
-- Sort what you find before telling the user. A **mistake of yours** (a beam
-  through a window, a column in a doorway) is fixed with the BIM tools and
-  searched again. **The same thing in both models** (the architect drew the
-  concrete wall the structure also holds) is no mistake: say so, by kind and
-  number, and ask whether it stands. Anything else is the user's to decide:
-  name it by what the two elements are and where.
-- `accept_bim_clashes` records that a clash stands, with the user's reason.
-  Only on the user's word for those clashes, never to make a list shorter. An
-  accepted clash is counted, not listed, here and in the app.
-- A linked IFC file is not compared by this tool (the answer names it in
-  `notCompared`): make a BIM model from it first, or point the user to
-  **Clashes** in the model's window, which compares IFC files too.
-- **Inside one model** (new steel against the existing structure it stands
-  in, beams against a stair): make a view filter for each part and give the
-  two names in `within`. By phase, `set_bim_view_filters` with the item
-  `{name: "New", categories: ["beams", "structural columns"], rules: [{field: "Phase Created", op: "equals", value: "New Construction"}]}`
-  and the same with `"Existing"`; by kind: a filter per list of categories.
-  Members that are joined share volume and are listed too (a beam framing
-  into a column): tell those from real clashes by where they are, and say
-  which are which.
+- [coordination](references/coordination.md): a large reference (a scan, a
+  whole plant, a neighbour), all models of a project together, and where two
+  models clash.
+- [stairs-and-repeats](references/stairs-and-repeats.md): stairs, railings, and
+  members that repeat along or up a building (copies, no arrays).
+- [sheets-and-reinforcement](references/sheets-and-reinforcement.md): drawings
+  on sheets, and reinforced concrete: bars, lists and detail drawings.
 
 ### Materials are read by colour
 
@@ -264,99 +205,6 @@ type named as one, placed below its footing (`add_bim_columns {at, type,
 level, base_offset, height}`) and painted as concrete; a brace is a beam from
 one level to the next (`add_bim_beams {points, type, level, offset, end_offset}`). Say so when you report quantities: piles are
 scheduled among the structural columns.
-
-### Stairs, railings and repeated members
-
-- `add_bim_stairs {start, end, top_level, width, type}` builds a stair to the
-  next level; its stair type says what it is made of. Concrete:
-  `set_bim_types {category: "stair", name, details: {waist: 150}}`, a slab
-  under its steps. An open steel stair: `set_bim_types {category: "stair",
-  name, material: "Metal", details: {construction: "stringers",
-  tread_thickness, riser_thickness: 0, stringer_width, stringer_depth}}`,
-  e.g. 12 by 250 flat-bar stringers down its sides. `landings` gives turned
-  stairs; `details` takes `spiral`, `path`, `sketch` and `multistorey` for
-  curved and many-storey ones.
-- A guardrail on a landing is `add_bim_railings {path: [[x, y], …], level,
-  base_offset}`: it runs along the points, at that height in mm over the
-  level. A railing on a stair is `add_bim_railings {host}`. Its type sets the
-  rail's height and the balusters' spacing (`set_bim_types {category:
-  "railing", name, height, details: {spacing}}`).
-- `copy_bim_elements {ids, by: [dx, dy, dz]}` copies elements, `dz` mm higher;
-  its answer names the new ids. An item given `as: "b"` is referred to by a
-  later item of the same change as `"@b.id"` (or `"@b.ids.0"`, a beam's or a
-  wall's first). There is no array: members that repeat along or up a
-  building are a copy each, or an item each with their own `level` and
-  `offset`. `modify_bim_elements` takes a level by its name
-  (`fields: {level: "Level 3"}`).
-
-### Drawings on sheets
-
-`set_bim_project_info {name, number, client, …}` fills every title block. A
-sheet is `add_bim_sheets {number, name, size: "ISO A1"}`;
-`place_bim_views {sheet, view, scale}` puts a
-plan, a section or the 3D view on it, and answers with a `warning` when the
-view reaches past the paper (choose a smaller scale or a larger sheet).
-A view takes more room than its `size` says: its level names, grid bubbles
-and what it shows of a linked model are drawn too. So after placing, and
-after moving a view with `modify_bim_elements {id, fields: {at}}`, read
-`sheets` in the answer: it
-names a view that reaches past the frame and views that lie over each other.
-Move the view, place it at a smaller scale, or give the sheet a larger paper
-(`modify_bim_elements {id, fields: {size: "ISO A0"}}`), then look at the sheet: `view_bim_model`
-with its number. `export_bim_model` saves the sheets as one PDF in the
-project. That PDF follows the model: every later save prints it again in its
-place, so a report that has it as an annex shows the model as it is. To print
-a PDF exported before again, export with its `fileId`.
-
-### Reinforced concrete: bars, lists and detail drawings
-
-- `reinforce_bim_members {host | hosts, cover, grade, grade_stirrup, …}` lays the bars the
-  engineer gives (count, diameter, spacing: from the design, a calculation
-  or the user; the engine sets none) inside the cover, checks that they fit
-  and says what to change. Always give `grade` as the project names it
-  (e.g. `"B500B"`); left out, it is CA-50, a Brazilian grade. Reinforcing a
-  member again replaces the bars it laid. Members alike share a
-  preset (`set_bim_reinforcement_presets {name, kind, params}`), used as
-  `reinforce_bim_members {preset}`.
-- `check: "EN 1992-1-1"` with `exposure` (X0, XC1 … XS3), `fck` and `fyk`
-  adds `notes` to the item's answer, each naming a clause where the bars fall
-  short of the usual detailing limits: cover, bar sizes and spacings,
-  stirrups, least and most steel. They are notes on detailing, not a design:
-  no resistance is checked. They use the standard's recommended values
-  (structural class S4). In Denmark the cover is the Danish annex's
-  (DS/EN 1992-1-1 DK NA, minimum cover by exposure class without structural
-  classes; the values the app works with are at
-  altodocs.io/eurocodes/en-1992-1-1/): take `cover` from the project's basis
-  (A1) or the user, and read a cover note against the Danish annex instead of
-  passing it on as a finding. Tell the user the other notes.
-- Lists, read with `read_bim_model` (nothing changes):
-  - `what: "steel_list"`: every bar by member and mark (N1, N2 …) with its
-    shape, count, cut length and weight, and a summary by grade and diameter.
-  - `what: "quantities"`: concrete m³, formwork m² and rebar kg (and kg/m³)
-    by level and category (`list.by` splits by a parameter's values,
-    `list.categories` keeps some).
-  - `what: "cut_plan"`: the stock bars to buy and what is cut from each. It
-    needs `list.stock_length` (mm): a purchase, so from the user or a
-    document; `list.kerf`, `list.min_offcut` and `list.coil_to` refine it.
-  `level` and `list.ids` (members or bars) narrow each. For the bending
-  shop, `export_bim_model` writes the same as a download:
-  `{format: "xlsx", table: {kind: "steel_list", level?, ids?, stock_length?}}`.
-- `add_bim_rebar_details {hosts, sheet?, scale?, stations?, list?}` draws each
-  reinforced member in detail: a beam's elevation with a section at each
-  zone of stirrups, a column standing up, a footing or a floor in plan,
-  every set of bars tagged `N1 3 ø20 C=5940` (mark, count, diameter, cut
-  length) and its steel list under it. A member without bars is refused:
-  reinforce it first. Its view is named after the member ("Beam 100006
-  Detail") and is looked at by that name with
-  `view_bim_model`. With `sheet` the details are placed on it and, when the
-  sheet holds only details, laid out in rows from the top left as the model
-  is saved: the item's `arranged` says so, or why not (they do not all fit:
-  a larger paper or a second sheet). Look at the sheet before exporting it.
-  To place them yourself, move each viewport with
-  `modify_bim_elements {id, fields: {at}}` (the ids are in the answer) in the
-  same change, and they are left where you put them. After the bars change,
-  `add_bim_rebar_details {hosts}` on the same member draws it again in its
-  place.
 
 ## A model that will be analysed (FEM)
 
@@ -485,7 +333,7 @@ z up.
 - Changing what is there: `modify_bim_elements`, `move_bim_elements`, `copy_bim_elements`,
   `rotate_bim_elements`, `mirror_bim_elements`, `delete_bim_elements`, `paint_bim_elements`.
 - Rebar by rule: `reinforce_bim_members {host | hosts, cover, grade, bottom, top, stirrup…}`; it
-  checks that the bars fit and says what to change ("Reinforced concrete" above).
+  checks that the bars fit and says what to change ([sheets-and-reinforcement](references/sheets-and-reinforcement.md)).
 - Views and drawings: `add_bim_sections {start, end, name}`, `add_bim_elevations`, `duplicate_bim_views`,
   `set_bim_view_scales`, `set_bim_view_filters`, `add_bim_dimensions`, `add_bim_tags`, `add_bim_text_notes`;
   sheets: `add_bim_sheets {number, name}` then `place_bim_views {sheet, view}`, `add_bim_rebar_details`.

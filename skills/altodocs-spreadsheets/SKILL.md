@@ -42,13 +42,17 @@ by text, number, blank or a formula). A rule answers with its `ruleId`;
 `read_spreadsheet` lists the sheet's layout, dropdowns and colour rules, and
 `remove_spreadsheet_rules` removes rules by id.
 
-**Formulas are saved, not calculated, when written.** To check results, read
-with `recalculate: true`: the app's own spreadsheet engine calculates the
-workbook and each formula cell comes back with its `result` (an error such as
-`#DIV/0!` included). The saved file is not changed by that read. A saved `v`
-of a formula cell is a cache and is not proof of a result. Report results from
-a recalculated read only. Do not claim arbitrary Excel compatibility, charts,
-pivots or filters.
+**Formulas are calculated when written.** A write saves each formula's result
+with the file (its `v`; an error such as `#DIV/0!` included), so a report's
+view of the spreadsheet and a worksheet that reads it show the results at
+once. Should a write answer with `formulaResults`, the engine was busy and the
+results were not saved: read with `recalculate: true`, which calculates the
+workbook for that read (each formula cell comes back with its `result`) and
+leaves the file as it is. Report results from what you read back. Do not claim
+arbitrary Excel compatibility, charts, pivots or filters.
+
+A worksheet (MathCanvas) can take its input from a spreadsheet: see
+`set_spreadsheet_link` in the MathCanvas method.
 
 Use the latest `expectedVersion` for writes. Retry a lost response with identical
 UUID and payload; re-read after conflicts. After saving, verify the affected

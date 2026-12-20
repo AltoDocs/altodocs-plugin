@@ -29,7 +29,7 @@ same words, so nothing fills them for you.
 | `page3` | show: a blank page after the cover pages |
 | `header` (every content page) | enabled, showLogo, showClientName, showProjectName, showDocumentType, showSubtitle, showPageNumbers, and an override text for client, project name, document type and subtitle (empty takes the title page's) |
 | `toc` | enabled, maxHeadingLevel (1–4) |
-| `style` | accentColor ("#c0392b"), applyAccentToHeadings, language ("da" or "en": the printed labels, such as figure and annex names), pageSize ("a4" or "letter"), sideMarginMm (10–40, null for the standard column) |
+| `style` | accentColor ("#c0392b"), applyAccentToHeadings, language ("da" or "en": the language the report prints in, which sets the title page's labels and the words of captions and references, "Figure 1", "Section 3", "Annex A"), pageSize ("a4" or "letter"), sideMarginMm (10–40, null for the standard column) |
 
 - `fromDocumentId`: take the look of another report: its logos, company
   details, what each page and the header show, the table of contents and the
